@@ -1,0 +1,45 @@
+{
+  "DASHBOARD": {
+    "TITLE": "DORA メトリクス ダッシュボード",
+    "REFRESH": "更新",
+    "LOADING": "読み込み中...",
+    "LOADING_METRICS": "メトリクスを読み込み中...",
+    "MEASURED_AT": "測定日時",
+    "TEAM_COMPARISON": "チーム比較",
+    "ALL_TEAMS_OVERVIEW": "全チーム概要",
+    "HISTORY_TITLE": "トレンド",
+    "DARK_MODE": "ダークモード",
+    "FULL_ELITE": "Full Elite",
+    "UPDATED_AGO": "{{seconds}}秒前に更新",
+    "PERIOD_7D": "7日",
+    "PERIOD_30D": "30日",
+    "PERIOD_90D": "90日",
+    "VS_YESTERDAY": "昨日比"
+  },
+  "METRICS": {
+    "DEPLOYMENT_FREQUENCY": "デプロイ頻度",
+    "DEPLOYMENT_FREQUENCY_DESC": "本番環境へのデプロイ頻度",
+    "LEAD_TIME": "リードタイム",
+    "LEAD_TIME_DESC": "コミットから本番デプロイまでの時間",
+    "CHANGE_FAILURE_RATE": "変更失敗率",
+    "CHANGE_FAILURE_RATE_DESC": "障害を引き起こした変更の割合",
+    "TIME_TO_RESTORE": "復旧時間",
+    "TIME_TO_RESTORE_DESC": "障害からの復旧にかかる時間"
+  },
+  "TABLE": {
+    "TEAM": "チーム",
+    "REGION": "リージョン",
+    "DEPLOY_FREQ": "デプロイ頻度",
+    "LEAD_TIME": "リードタイム",
+    "CFR": "CFR",
+    "TTR": "TTR",
+    "MEASURED_AT": "測定"
+  },
+  "CHARTS": {
+    "DEPLOYMENT_FREQUENCY": "デプロイ頻度（1日あたり）",
+    "LEAD_TIME": "リードタイム（時間）",
+    "CHANGE_FAILURE_RATE": "変更失敗率（%）",
+    "TIME_TO_RESTORE": "復旧時間（分）",
+    "ELITE_THRESHOLD": "Eliteしきい値"
+  }
+}

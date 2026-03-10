@@ -1,0 +1,45 @@
+{
+  "DASHBOARD": {
+    "TITLE": "Tableau de bord DORA",
+    "REFRESH": "Actualiser",
+    "LOADING": "Chargement...",
+    "LOADING_METRICS": "Chargement des métriques...",
+    "MEASURED_AT": "Mesuré le",
+    "TEAM_COMPARISON": "Comparaison des équipes",
+    "ALL_TEAMS_OVERVIEW": "Vue d'ensemble",
+    "HISTORY_TITLE": "Tendance",
+    "DARK_MODE": "Mode sombre",
+    "FULL_ELITE": "Full Elite",
+    "UPDATED_AGO": "Actualisé il y a {{seconds}} s",
+    "PERIOD_7D": "7j",
+    "PERIOD_30D": "30j",
+    "PERIOD_90D": "90j",
+    "VS_YESTERDAY": "vs hier"
+  },
+  "METRICS": {
+    "DEPLOYMENT_FREQUENCY": "Fréquence de déploiement",
+    "DEPLOYMENT_FREQUENCY_DESC": "Fréquence de déploiement en production",
+    "LEAD_TIME": "Délai de livraison",
+    "LEAD_TIME_DESC": "Temps entre le commit et le déploiement en production",
+    "CHANGE_FAILURE_RATE": "Taux d'échec des changements",
+    "CHANGE_FAILURE_RATE_DESC": "Pourcentage de changements causant des incidents",
+    "TIME_TO_RESTORE": "Temps de restauration",
+    "TIME_TO_RESTORE_DESC": "Temps de rétablissement après un incident"
+  },
+  "TABLE": {
+    "TEAM": "Équipe",
+    "REGION": "Région",
+    "DEPLOY_FREQ": "Fréq. Déploiement",
+    "LEAD_TIME": "Délai",
+    "CFR": "CFR",
+    "TTR": "TTR",
+    "MEASURED_AT": "Mesuré"
+  },
+  "CHARTS": {
+    "DEPLOYMENT_FREQUENCY": "Fréquence de déploiement (par jour)",
+    "LEAD_TIME": "Délai de livraison (heures)",
+    "CHANGE_FAILURE_RATE": "Taux d'échec (%)",
+    "TIME_TO_RESTORE": "Temps de restauration (min)",
+    "ELITE_THRESHOLD": "Seuil Elite"
+  }
+}

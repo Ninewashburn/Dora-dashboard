@@ -1,0 +1,44 @@
+:root {
+  --bg: #f5f5f5;
+  --card-bg: #fff;
+  --text: #212121;
+  --text-muted: #666;
+  --text-heading: #333;
+  --primary: #1976d2;
+  --primary-hover: #125699;
+  --primary-light: #e3f2fd;
+  --border: #e0e0e0;
+  --shadow: rgba(0, 0, 0, 0.1);
+  --nav-bg: #f5f5f5;
+  --input-bg: #fff;
+  --input-border: #ccc;
+  --table-hover: #f5f5f5;
+}
+
+:root[data-theme="dark"] {
+  --bg: #121212;
+  --card-bg: #1e1e1e;
+  --text: #e0e0e0;
+  --text-muted: #999;
+  --text-heading: #ccc;
+  --primary: #64b5f6;
+  --primary-hover: #42a5f5;
+  --primary-light: #1a2733;
+  --border: #333;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --nav-bg: #2a2a2a;
+  --input-bg: #2a2a2a;
+  --input-border: #444;
+  --table-hover: #2a2a2a;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+}

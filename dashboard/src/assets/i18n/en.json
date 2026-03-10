@@ -1,0 +1,45 @@
+{
+  "DASHBOARD": {
+    "TITLE": "DORA Metrics Dashboard",
+    "REFRESH": "Refresh",
+    "LOADING": "Loading...",
+    "LOADING_METRICS": "Loading metrics...",
+    "MEASURED_AT": "Measured at",
+    "TEAM_COMPARISON": "Team Comparison",
+    "ALL_TEAMS_OVERVIEW": "All Teams Overview",
+    "HISTORY_TITLE": "Trend",
+    "DARK_MODE": "Dark mode",
+    "FULL_ELITE": "Full Elite",
+    "UPDATED_AGO": "Updated {{seconds}}s ago",
+    "PERIOD_7D": "7d",
+    "PERIOD_30D": "30d",
+    "PERIOD_90D": "90d",
+    "VS_YESTERDAY": "vs yesterday"
+  },
+  "METRICS": {
+    "DEPLOYMENT_FREQUENCY": "Deployment Frequency",
+    "DEPLOYMENT_FREQUENCY_DESC": "How often code is deployed to production",
+    "LEAD_TIME": "Lead Time for Changes",
+    "LEAD_TIME_DESC": "Time from commit to production deploy",
+    "CHANGE_FAILURE_RATE": "Change Failure Rate",
+    "CHANGE_FAILURE_RATE_DESC": "Percentage of changes causing failures",
+    "TIME_TO_RESTORE": "Time to Restore",
+    "TIME_TO_RESTORE_DESC": "Time to recover from failures"
+  },
+  "TABLE": {
+    "TEAM": "Team",
+    "REGION": "Region",
+    "DEPLOY_FREQ": "Deploy Freq.",
+    "LEAD_TIME": "Lead Time",
+    "CFR": "CFR",
+    "TTR": "TTR",
+    "MEASURED_AT": "Measured"
+  },
+  "CHARTS": {
+    "DEPLOYMENT_FREQUENCY": "Deployment Frequency (per day)",
+    "LEAD_TIME": "Lead Time (hours)",
+    "CHANGE_FAILURE_RATE": "Change Failure Rate (%)",
+    "TIME_TO_RESTORE": "Time to Restore (min)",
+    "ELITE_THRESHOLD": "Elite Threshold"
+  }
+}

@@ -1,0 +1,201 @@
+<app-timezone-bar />
+
+<div class="dashboard">
+  <header class="dashboard__header">
+    <h1>{{ 'DASHBOARD.TITLE' | translate }}</h1>
+    <div class="header__actions">
+      <span class="updated-ago">{{ 'DASHBOARD.UPDATED_AGO' | translate:{ seconds: secondsAgo() } }}</span>
+      <button class="btn-theme" (click)="themeService.toggle()" [attr.aria-label]="'DASHBOARD.DARK_MODE' | translate">
+        {{ themeService.isDark() ? '☀️' : '🌙' }}
+      </button>
+      <select class="lang-select" #langSelect (change)="switchLang(langSelect.value)">
+        <option value="fr">FR</option>
+        <option value="en">EN</option>
+        <option value="ja">JP</option>
+      </select>
+      <button class="btn-refresh" (click)="refresh()" [disabled]="loading()">
+        {{ loading() ? ('DASHBOARD.LOADING' | translate) : ('DASHBOARD.REFRESH' | translate) }}
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert--error">{{ error() }}</div>
+  }
+
+  @if (loading() && metrics().length === 0) {
+    <p class="loading-text">{{ 'DASHBOARD.LOADING_METRICS' | translate }}</p>
+  }
+
+  @if (metrics().length > 0) {
+    <!-- Team selector -->
+    <nav class="team-nav">
+      @for (metric of metrics(); track metric.team; let i = $index) {
+        <button
+          class="team-nav__btn"
+          [class.team-nav__btn--active]="i === selectedTeamIndex()"
+          (click)="selectTeam(i)">
+          {{ metric.team }}
+          <span class="team-nav__region">{{ metric.region }}</span>
+          @if (metric.deployment_frequency_level === 'Elite'
+            && metric.lead_time_level === 'Elite'
+            && metric.change_failure_rate_level === 'Elite'
+            && metric.time_to_restore_level === 'Elite') {
+            <span class="team-nav__elite" [title]="'DASHBOARD.FULL_ELITE' | translate">⭐</span>
+          }
+        </button>
+      }
+    </nav>
+
+    <!-- Metric cards for selected team -->
+    @if (selectedMetric(); as team) {
+      <div class="meta-row">
+        <p class="measured-at">
+          {{ 'DASHBOARD.MEASURED_AT' | translate }} {{ team.measured_at | localTime }}
+        </p>
+        @if (isFullElite()) {
+          <span class="full-elite-badge">⭐ {{ 'DASHBOARD.FULL_ELITE' | translate }}</span>
+        }
+      </div>
+
+      <section class="cards">
+        <app-metric-card
+          titleKey="METRICS.DEPLOYMENT_FREQUENCY"
+          descriptionKey="METRICS.DEPLOYMENT_FREQUENCY_DESC"
+          [value]="team.deployment_frequency_per_day"
+          unit="deploys/day"
+          [level]="team.deployment_frequency_level"
+          [trendPercent]="trends()?.deployFreq ?? null"
+          [invertTrend]="false" />
+
+        <app-metric-card
+          titleKey="METRICS.LEAD_TIME"
+          descriptionKey="METRICS.LEAD_TIME_DESC"
+          [value]="team.lead_time_in_hours"
+          unit="hours"
+          [level]="team.lead_time_level"
+          [trendPercent]="trends()?.leadTime ?? null"
+          [invertTrend]="true" />
+
+        <app-metric-card
+          titleKey="METRICS.CHANGE_FAILURE_RATE"
+          descriptionKey="METRICS.CHANGE_FAILURE_RATE_DESC"
+          [value]="team.change_failure_rate_percent"
+          unit="%"
+          [level]="team.change_failure_rate_level"
+          [trendPercent]="trends()?.cfr ?? null"
+          [invertTrend]="true" />
+
+        <app-metric-card
+          titleKey="METRICS.TIME_TO_RESTORE"
+          descriptionKey="METRICS.TIME_TO_RESTORE_DESC"
+          [value]="team.time_to_restore_in_minutes"
+          unit="min"
+          [level]="team.time_to_restore_level"
+          [trendPercent]="trends()?.ttr ?? null"
+          [invertTrend]="true" />
+      </section>
+
+      <!-- History line chart with period selector -->
+      @if (history().length > 0) {
+        <section class="chart-section">
+          <div class="chart-section__header">
+            <h2>{{ 'DASHBOARD.HISTORY_TITLE' | translate }} — {{ selectedTeamName() }}</h2>
+            <div class="period-selector">
+              <button class="period-btn" [class.period-btn--active]="historyDays() === 7" (click)="setPeriod(7)">
+                {{ 'DASHBOARD.PERIOD_7D' | translate }}
+              </button>
+              <button class="period-btn" [class.period-btn--active]="historyDays() === 30" (click)="setPeriod(30)">
+                {{ 'DASHBOARD.PERIOD_30D' | translate }}
+              </button>
+              <button class="period-btn" [class.period-btn--active]="historyDays() === 90" (click)="setPeriod(90)">
+                {{ 'DASHBOARD.PERIOD_90D' | translate }}
+              </button>
+            </div>
+          </div>
+          <div class="chart-container chart-container--large">
+            <canvas baseChart
+                    [data]="historyChartData()"
+                    type="line"
+                    [options]="historyChartOptions">
+            </canvas>
+          </div>
+        </section>
+      }
+    }
+
+    <!-- 4 separate comparison charts with Elite threshold lines -->
+    <section class="chart-section">
+      <h2>{{ 'DASHBOARD.TEAM_COMPARISON' | translate }}</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>{{ 'CHARTS.DEPLOYMENT_FREQUENCY' | translate }}</h3>
+          <div class="chart-container chart-container--small">
+            <canvas baseChart [data]="freqChartData()" type="bar" [options]="freqBarOptions" [plugins]="[elitePlugin]"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>{{ 'CHARTS.LEAD_TIME' | translate }}</h3>
+          <div class="chart-container chart-container--small">
+            <canvas baseChart [data]="leadTimeChartData()" type="bar" [options]="leadTimeBarOptions" [plugins]="[elitePlugin]"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>{{ 'CHARTS.CHANGE_FAILURE_RATE' | translate }}</h3>
+          <div class="chart-container chart-container--small">
+            <canvas baseChart [data]="cfrChartData()" type="bar" [options]="cfrBarOptions" [plugins]="[elitePlugin]"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>{{ 'CHARTS.TIME_TO_RESTORE' | translate }}</h3>
+          <div class="chart-container chart-container--small">
+            <canvas baseChart [data]="ttrChartData()" type="bar" [options]="ttrBarOptions" [plugins]="[elitePlugin]"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data table -->
+    <section class="table-section">
+      <h2>{{ 'DASHBOARD.ALL_TEAMS_OVERVIEW' | translate }}</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'TABLE.TEAM' | translate }}</th>
+            <th>{{ 'TABLE.REGION' | translate }}</th>
+            <th>{{ 'TABLE.DEPLOY_FREQ' | translate }}</th>
+            <th>{{ 'TABLE.LEAD_TIME' | translate }}</th>
+            <th>{{ 'TABLE.CFR' | translate }}</th>
+            <th>{{ 'TABLE.TTR' | translate }}</th>
+            <th>{{ 'TABLE.MEASURED_AT' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of metrics(); track m.team) {
+            <tr>
+              <td><strong>{{ m.team }}</strong></td>
+              <td>{{ m.region }}</td>
+              <td>
+                {{ m.deployment_frequency_per_day | number:'1.1-1' }}/day
+                <app-badge-level [level]="m.deployment_frequency_level" />
+              </td>
+              <td>
+                {{ m.lead_time_in_hours | number:'1.1-1' }}h
+                <app-badge-level [level]="m.lead_time_level" />
+              </td>
+              <td>
+                {{ m.change_failure_rate_percent | number:'1.1-1' }}%
+                <app-badge-level [level]="m.change_failure_rate_level" />
+              </td>
+              <td>
+                {{ m.time_to_restore_in_minutes | number:'1.0-0' }}min
+                <app-badge-level [level]="m.time_to_restore_level" />
+              </td>
+              <td class="measured-at-cell">{{ m.measured_at | localTime }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</div>

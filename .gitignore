@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+venv/
+.env
+*.pyc
+
+# Angular
+node_modules/
+dist/
+.angular/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.claude
