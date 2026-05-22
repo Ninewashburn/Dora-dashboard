@@ -3,14 +3,14 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from calculators import (
+from .calculators import (
     compute_cfr_level,
     compute_frequency_level,
     compute_lead_time_level,
     compute_ttr_level,
 )
-from mock_data import MOCK_BASE, get_live_mock, generate_history
-from schemas import DoraMetricResponse, DoraHistoryPoint, TeamResponse
+from .mock_data import MOCK_BASE, get_live_mock, generate_history
+from .schemas import DoraMetricResponse, DoraHistoryPoint, TeamResponse
 
 app = FastAPI(
     title="DORA Metrics API",
