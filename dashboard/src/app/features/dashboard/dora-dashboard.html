@@ -1,201 +1,325 @@
 <app-timezone-bar />
 
-<div class="dashboard">
-  <header class="dashboard__header">
-    <h1>{{ 'DASHBOARD.TITLE' | translate }}</h1>
-    <div class="header__actions">
-      <span class="updated-ago">{{ 'DASHBOARD.UPDATED_AGO' | translate:{ seconds: secondsAgo() } }}</span>
-      <button class="btn-theme" (click)="themeService.toggle()" [attr.aria-label]="'DASHBOARD.DARK_MODE' | translate">
-        {{ themeService.isDark() ? '☀️' : '🌙' }}
-      </button>
-      <select class="lang-select" #langSelect (change)="switchLang(langSelect.value)">
-        <option value="fr">FR</option>
-        <option value="en">EN</option>
-        <option value="ja">JP</option>
-      </select>
-      <button class="btn-refresh" (click)="refresh()" [disabled]="loading()">
-        {{ loading() ? ('DASHBOARD.LOADING' | translate) : ('DASHBOARD.REFRESH' | translate) }}
-      </button>
-    </div>
-  </header>
+<!-- Shell : sidebar gauche fixe + zone de contenu principale -->
+<div class="shell">
 
-  @if (error()) {
-    <div class="alert alert--error">{{ error() }}</div>
-  }
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar" role="navigation" aria-label="Navigation équipes">
 
-  @if (loading() && metrics().length === 0) {
-    <p class="loading-text">{{ 'DASHBOARD.LOADING_METRICS' | translate }}</p>
-  }
-
-  @if (metrics().length > 0) {
-    <!-- Team selector -->
-    <nav class="team-nav">
-      @for (metric of metrics(); track metric.team; let i = $index) {
-        <button
-          class="team-nav__btn"
-          [class.team-nav__btn--active]="i === selectedTeamIndex()"
-          (click)="selectTeam(i)">
-          {{ metric.team }}
-          <span class="team-nav__region">{{ metric.region }}</span>
-          @if (metric.deployment_frequency_level === 'Elite'
-            && metric.lead_time_level === 'Elite'
-            && metric.change_failure_rate_level === 'Elite'
-            && metric.time_to_restore_level === 'Elite') {
-            <span class="team-nav__elite" [title]="'DASHBOARD.FULL_ELITE' | translate">⭐</span>
-          }
-        </button>
-      }
-    </nav>
-
-    <!-- Metric cards for selected team -->
-    @if (selectedMetric(); as team) {
-      <div class="meta-row">
-        <p class="measured-at">
-          {{ 'DASHBOARD.MEASURED_AT' | translate }} {{ team.measured_at | localTime }}
-        </p>
-        @if (isFullElite()) {
-          <span class="full-elite-badge">⭐ {{ 'DASHBOARD.FULL_ELITE' | translate }}</span>
-        }
+    <!-- Logo / brand -->
+    <div class="sidebar__brand">
+      <div class="sidebar__brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="2"  y="2"  width="9"  height="9"  rx="1" fill="var(--primary)"/>
+          <rect x="13" y="2"  width="9"  height="9"  rx="1" fill="var(--primary)" opacity="0.5"/>
+          <rect x="2"  y="13" width="9"  height="9"  rx="1" fill="var(--primary)" opacity="0.5"/>
+          <rect x="13" y="13" width="9"  height="9"  rx="1" fill="var(--gold)"/>
+        </svg>
       </div>
+      <div>
+        <div class="sidebar__brand-name">DORA Analytics</div>
+        <div class="sidebar__brand-sub">Performance Ops</div>
+      </div>
+    </div>
 
-      <section class="cards">
-        <app-metric-card
-          titleKey="METRICS.DEPLOYMENT_FREQUENCY"
-          descriptionKey="METRICS.DEPLOYMENT_FREQUENCY_DESC"
-          [value]="team.deployment_frequency_per_day"
-          unit="deploys/day"
-          [level]="team.deployment_frequency_level"
-          [trendPercent]="trends()?.deployFreq ?? null"
-          [invertTrend]="false" />
+    <!-- Label section -->
+    <div class="sidebar__section-label">RÉGIONS &amp; ÉQUIPES</div>
 
-        <app-metric-card
-          titleKey="METRICS.LEAD_TIME"
-          descriptionKey="METRICS.LEAD_TIME_DESC"
-          [value]="team.lead_time_in_hours"
-          unit="hours"
-          [level]="team.lead_time_level"
-          [trendPercent]="trends()?.leadTime ?? null"
-          [invertTrend]="true" />
-
-        <app-metric-card
-          titleKey="METRICS.CHANGE_FAILURE_RATE"
-          descriptionKey="METRICS.CHANGE_FAILURE_RATE_DESC"
-          [value]="team.change_failure_rate_percent"
-          unit="%"
-          [level]="team.change_failure_rate_level"
-          [trendPercent]="trends()?.cfr ?? null"
-          [invertTrend]="true" />
-
-        <app-metric-card
-          titleKey="METRICS.TIME_TO_RESTORE"
-          descriptionKey="METRICS.TIME_TO_RESTORE_DESC"
-          [value]="team.time_to_restore_in_minutes"
-          unit="min"
-          [level]="team.time_to_restore_level"
-          [trendPercent]="trends()?.ttr ?? null"
-          [invertTrend]="true" />
-      </section>
-
-      <!-- History line chart with period selector -->
-      @if (history().length > 0) {
-        <section class="chart-section">
-          <div class="chart-section__header">
-            <h2>{{ 'DASHBOARD.HISTORY_TITLE' | translate }} — {{ selectedTeamName() }}</h2>
-            <div class="period-selector">
-              <button class="period-btn" [class.period-btn--active]="historyDays() === 7" (click)="setPeriod(7)">
-                {{ 'DASHBOARD.PERIOD_7D' | translate }}
-              </button>
-              <button class="period-btn" [class.period-btn--active]="historyDays() === 30" (click)="setPeriod(30)">
-                {{ 'DASHBOARD.PERIOD_30D' | translate }}
-              </button>
-              <button class="period-btn" [class.period-btn--active]="historyDays() === 90" (click)="setPeriod(90)">
-                {{ 'DASHBOARD.PERIOD_90D' | translate }}
-              </button>
-            </div>
-          </div>
-          <div class="chart-container chart-container--large">
-            <canvas baseChart
-                    [data]="historyChartData()"
-                    type="line"
-                    [options]="historyChartOptions">
-            </canvas>
-          </div>
-        </section>
-      }
+    <!-- Team list -->
+    @if (metrics().length > 0) {
+      <nav class="sidebar__nav">
+        @for (metric of metrics(); track metric.team; let i = $index) {
+          <button
+            id="team-btn-{{ i }}"
+            class="sidebar__team-btn"
+            [class.sidebar__team-btn--active]="i === selectedTeamIndex()"
+            (click)="selectTeam(i)"
+            [attr.aria-current]="i === selectedTeamIndex() ? 'page' : null">
+            <span class="sidebar__team-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="7" cy="7" r="2.5" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="sidebar__team-info">
+              <span class="sidebar__team-name">{{ metric.team }}</span>
+              <span class="sidebar__team-region">{{ metric.region }}</span>
+            </span>
+            @if (metric.deployment_frequency_level === 'Elite'
+              && metric.lead_time_level === 'Elite'
+              && metric.change_failure_rate_level === 'Elite'
+              && metric.time_to_restore_level === 'Elite') {
+              <span class="sidebar__elite-star" title="{{ 'DASHBOARD.FULL_ELITE' | translate }}">★</span>
+            }
+          </button>
+        }
+      </nav>
     }
 
-    <!-- 4 separate comparison charts with Elite threshold lines -->
-    <section class="chart-section">
-      <h2>{{ 'DASHBOARD.TEAM_COMPARISON' | translate }}</h2>
-      <div class="charts-grid">
-        <div class="chart-card">
-          <h3>{{ 'CHARTS.DEPLOYMENT_FREQUENCY' | translate }}</h3>
-          <div class="chart-container chart-container--small">
-            <canvas baseChart [data]="freqChartData()" type="bar" [options]="freqBarOptions" [plugins]="[elitePlugin]"></canvas>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>{{ 'CHARTS.LEAD_TIME' | translate }}</h3>
-          <div class="chart-container chart-container--small">
-            <canvas baseChart [data]="leadTimeChartData()" type="bar" [options]="leadTimeBarOptions" [plugins]="[elitePlugin]"></canvas>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>{{ 'CHARTS.CHANGE_FAILURE_RATE' | translate }}</h3>
-          <div class="chart-container chart-container--small">
-            <canvas baseChart [data]="cfrChartData()" type="bar" [options]="cfrBarOptions" [plugins]="[elitePlugin]"></canvas>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>{{ 'CHARTS.TIME_TO_RESTORE' | translate }}</h3>
-          <div class="chart-container chart-container--small">
-            <canvas baseChart [data]="ttrChartData()" type="bar" [options]="ttrBarOptions" [plugins]="[elitePlugin]"></canvas>
-          </div>
-        </div>
+    <!-- Global Service Health -->
+    <div class="sidebar__section-label" style="margin-top: auto; padding-top: 1.5rem;">GLOBAL SERVICE HEALTH</div>
+    <div class="sidebar__health">
+      <div class="sidebar__health-item">
+        <span class="sidebar__health-dot sidebar__health-dot--online"></span>
+        <span class="sidebar__health-label">EMEA</span>
+        <span class="sidebar__health-status sidebar__health-status--online">ONLINE</span>
       </div>
-    </section>
+      <div class="sidebar__health-item">
+        <span class="sidebar__health-dot sidebar__health-dot--online"></span>
+        <span class="sidebar__health-label">APAC</span>
+        <span class="sidebar__health-status sidebar__health-status--online">ONLINE</span>
+      </div>
+      <div class="sidebar__health-item">
+        <span class="sidebar__health-dot sidebar__health-dot--maintenance"></span>
+        <span class="sidebar__health-label">AMERICAS</span>
+        <span class="sidebar__health-status sidebar__health-status--maintenance">MAINTENANCE</span>
+      </div>
+    </div>
 
-    <!-- Data table -->
-    <section class="table-section">
-      <h2>{{ 'DASHBOARD.ALL_TEAMS_OVERVIEW' | translate }}</h2>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ 'TABLE.TEAM' | translate }}</th>
-            <th>{{ 'TABLE.REGION' | translate }}</th>
-            <th>{{ 'TABLE.DEPLOY_FREQ' | translate }}</th>
-            <th>{{ 'TABLE.LEAD_TIME' | translate }}</th>
-            <th>{{ 'TABLE.CFR' | translate }}</th>
-            <th>{{ 'TABLE.TTR' | translate }}</th>
-            <th>{{ 'TABLE.MEASURED_AT' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (m of metrics(); track m.team) {
-            <tr>
-              <td><strong>{{ m.team }}</strong></td>
-              <td>{{ m.region }}</td>
-              <td>
-                {{ m.deployment_frequency_per_day | number:'1.1-1' }}/day
-                <app-badge-level [level]="m.deployment_frequency_level" />
-              </td>
-              <td>
-                {{ m.lead_time_in_hours | number:'1.1-1' }}h
-                <app-badge-level [level]="m.lead_time_level" />
-              </td>
-              <td>
-                {{ m.change_failure_rate_percent | number:'1.1-1' }}%
-                <app-badge-level [level]="m.change_failure_rate_level" />
-              </td>
-              <td>
-                {{ m.time_to_restore_in_minutes | number:'1.0-0' }}min
-                <app-badge-level [level]="m.time_to_restore_level" />
-              </td>
-              <td class="measured-at-cell">{{ m.measured_at | localTime }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </section>
-  }
+    <!-- Full Elite callout -->
+    @if (isFullElite()) {
+      <div class="sidebar__elite-callout" role="status">
+        <span class="sidebar__elite-callout-badge">FULL ELITE</span>
+        <p class="sidebar__elite-callout-text">{{ 'DASHBOARD.FULL_ELITE' | translate }}</p>
+      </div>
+    }
+
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main" role="main">
+
+    <!-- Header -->
+    <header class="main__header">
+      <div class="main__header-left">
+        <h1 class="main__title">{{ 'DASHBOARD.TITLE' | translate }}</h1>
+        <div class="main__subtitle">OPERATIONAL INTEGRITY — Performance Logicielle · Multi-régions</div>
+      </div>
+      <div class="main__header-actions">
+        <span class="updated-ago">
+          <span class="updated-ago__dot" aria-hidden="true"></span>
+          {{ 'DASHBOARD.UPDATED_AGO' | translate:{ seconds: secondsAgo() } }}
+        </span>
+        <button id="btn-theme" class="btn-icon" (click)="themeService.toggle()" [attr.aria-label]="'DASHBOARD.DARK_MODE' | translate" title="{{ 'DASHBOARD.DARK_MODE' | translate }}">
+          {{ themeService.isDark() ? '☀' : '☾' }}
+        </button>
+        <select id="lang-select" class="lang-select" #langSelect (change)="switchLang(langSelect.value)" [attr.aria-label]="'Langue'">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="ja">JP</option>
+        </select>
+        <button id="btn-refresh" class="btn-action btn-action--secondary" (click)="refresh()" [disabled]="loading()">
+          ↺ {{ loading() ? ('DASHBOARD.LOADING' | translate) : ('DASHBOARD.REFRESH' | translate) }}
+        </button>
+        <button id="btn-csv" class="btn-action btn-action--secondary" (click)="exportCsv()" [disabled]="metrics().length === 0" title="Exporter les métriques en CSV">
+          ↓ CSV
+        </button>
+      </div>
+    </header>
+
+    <!-- Error -->
+    @if (error()) {
+      <div class="alert alert--error" role="alert">{{ error() }}</div>
+    }
+
+    <!-- Loading -->
+    @if (loading() && metrics().length === 0) {
+      <div class="loading-state" role="status">
+        <div class="loading-state__spinner" aria-hidden="true"></div>
+        <span>{{ 'DASHBOARD.LOADING_METRICS' | translate }}</span>
+      </div>
+    }
+
+    @if (metrics().length > 0) {
+
+      <!-- ── Selected team summary strip ── -->
+      @if (selectedMetric(); as team) {
+        <div class="team-summary">
+          <div class="team-summary__header">
+            <div>
+              <div class="team-summary__breadcrumb">
+                <span class="team-summary__region">{{ team.region }}</span>
+                <span class="team-summary__sep" aria-hidden="true">/</span>
+                <span class="team-summary__name">{{ team.team }}</span>
+              </div>
+              <div class="team-summary__measured">
+                {{ 'DASHBOARD.MEASURED_AT' | translate }} {{ team.measured_at | localTime }}
+              </div>
+            </div>
+            <div class="team-summary__right">
+              @if (isFullElite()) {
+                <span class="full-elite-badge" role="status">★ {{ 'DASHBOARD.FULL_ELITE' | translate }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ── KPI Cards ── -->
+        <section class="cards" aria-label="Métriques DORA">
+          <app-metric-card
+            id="card-deploy-freq"
+            titleKey="METRICS.DEPLOYMENT_FREQUENCY"
+            descriptionKey="METRICS.DEPLOYMENT_FREQUENCY_DESC"
+            [value]="team.deployment_frequency_per_day"
+            unit="dépl/j"
+            [level]="team.deployment_frequency_level"
+            [trendPercent]="trends()?.deployFreq ?? null"
+            [invertTrend]="false" />
+
+          <app-metric-card
+            id="card-lead-time"
+            titleKey="METRICS.LEAD_TIME"
+            descriptionKey="METRICS.LEAD_TIME_DESC"
+            [value]="team.lead_time_in_hours"
+            unit="heures"
+            [level]="team.lead_time_level"
+            [trendPercent]="trends()?.leadTime ?? null"
+            [invertTrend]="true" />
+
+          <app-metric-card
+            id="card-cfr"
+            titleKey="METRICS.CHANGE_FAILURE_RATE"
+            descriptionKey="METRICS.CHANGE_FAILURE_RATE_DESC"
+            [value]="team.change_failure_rate_percent"
+            unit="%"
+            [level]="team.change_failure_rate_level"
+            [trendPercent]="trends()?.cfr ?? null"
+            [invertTrend]="true" />
+
+          <app-metric-card
+            id="card-ttr"
+            titleKey="METRICS.TIME_TO_RESTORE"
+            descriptionKey="METRICS.TIME_TO_RESTORE_DESC"
+            [value]="team.time_to_restore_in_minutes"
+            unit="min"
+            [level]="team.time_to_restore_level"
+            [trendPercent]="trends()?.ttr ?? null"
+            [invertTrend]="true" />
+        </section>
+
+        <!-- ── History chart ── -->
+        @if (history().length > 0) {
+          <section class="chart-section" aria-label="Tendances historiques">
+            <div class="section-header">
+              <h2 class="section-title">{{ 'DASHBOARD.HISTORY_TITLE' | translate }} — {{ selectedTeamName() }}</h2>
+              <div class="period-selector" role="group" aria-label="Période">
+                <button id="period-7d"  class="period-btn" [class.period-btn--active]="historyDays() === 7"  (click)="setPeriod(7)">{{ 'DASHBOARD.PERIOD_7D'  | translate }}</button>
+                <button id="period-30d" class="period-btn" [class.period-btn--active]="historyDays() === 30" (click)="setPeriod(30)">{{ 'DASHBOARD.PERIOD_30D' | translate }}</button>
+                <button id="period-90d" class="period-btn" [class.period-btn--active]="historyDays() === 90" (click)="setPeriod(90)">{{ 'DASHBOARD.PERIOD_90D' | translate }}</button>
+              </div>
+            </div>
+            <div class="chart-container chart-container--large">
+              <canvas baseChart [data]="historyChartData()" type="line" [options]="historyChartOptions"></canvas>
+            </div>
+          </section>
+        }
+      }
+
+      <!-- ── Comparison charts ── -->
+      <section class="chart-section" aria-label="Comparaison inter-équipes">
+        <h2 class="section-title">{{ 'DASHBOARD.TEAM_COMPARISON' | translate }}</h2>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-card__title">{{ 'CHARTS.DEPLOYMENT_FREQUENCY' | translate }}</h3>
+            <div class="chart-container chart-container--small">
+              <canvas baseChart [data]="freqChartData()"     type="bar" [options]="freqBarOptions"     [plugins]="[elitePlugin]"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">{{ 'CHARTS.LEAD_TIME' | translate }}</h3>
+            <div class="chart-container chart-container--small">
+              <canvas baseChart [data]="leadTimeChartData()" type="bar" [options]="leadTimeBarOptions" [plugins]="[elitePlugin]"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">{{ 'CHARTS.CHANGE_FAILURE_RATE' | translate }}</h3>
+            <div class="chart-container chart-container--small">
+              <canvas baseChart [data]="cfrChartData()"      type="bar" [options]="cfrBarOptions"      [plugins]="[elitePlugin]"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-card__title">{{ 'CHARTS.TIME_TO_RESTORE' | translate }}</h3>
+            <div class="chart-container chart-container--small">
+              <canvas baseChart [data]="ttrChartData()"      type="bar" [options]="ttrBarOptions"      [plugins]="[elitePlugin]"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Data table ── -->
+      <section class="table-section" aria-label="Vue d'ensemble multi-régions">
+        <div class="section-header">
+          <h2 class="section-title">{{ 'DASHBOARD.ALL_TEAMS_OVERVIEW' | translate }}</h2>
+          <div class="table-meta">
+            <span class="table-source">SOURCE: OPERATIONAL DATA LAKE</span>
+            <button id="btn-csv-table" class="btn-action btn-action--ghost btn-action--sm" (click)="exportCsv()" [disabled]="metrics().length === 0">
+              ↓ CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'TABLE.TEAM'        | translate }}</th>
+                <th scope="col">{{ 'TABLE.REGION'      | translate }}</th>
+                <th scope="col">{{ 'TABLE.DEPLOY_FREQ' | translate }}</th>
+                <th scope="col">{{ 'TABLE.LEAD_TIME'   | translate }}</th>
+                <th scope="col">{{ 'TABLE.CFR'         | translate }}</th>
+                <th scope="col">{{ 'TABLE.TTR'         | translate }}</th>
+                <th scope="col">{{ 'TABLE.MEASURED_AT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of metrics(); track m.team) {
+                <tr [class.data-table__row--selected]="m.team === selectedTeamName()">
+                  <td class="data-table__team"><strong>{{ m.team }}</strong></td>
+                  <td class="data-table__mono">{{ m.region }}</td>
+                  <td>
+                    <div class="cell-metric">
+                      <span class="cell-metric__value">{{ m.deployment_frequency_per_day | number:'1.1-1' }}/j</span>
+                      <app-badge-level [level]="m.deployment_frequency_level" />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="cell-metric">
+                      <span class="cell-metric__value">{{ m.lead_time_in_hours | number:'1.1-1' }}h</span>
+                      <app-badge-level [level]="m.lead_time_level" />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="cell-metric">
+                      <span class="cell-metric__value">{{ m.change_failure_rate_percent | number:'1.1-1' }}%</span>
+                      <app-badge-level [level]="m.change_failure_rate_level" />
+                    </div>
+                  </td>
+                  <td>
+                    <div class="cell-metric">
+                      <span class="cell-metric__value">{{ m.time_to_restore_in_minutes | number:'1.0-0' }}min</span>
+                      <app-badge-level [level]="m.time_to_restore_level" />
+                    </div>
+                  </td>
+                  <td class="data-table__mono data-table__time">{{ m.measured_at | localTime }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    }
+
+    <!-- Footer -->
+    <footer class="main__footer">
+      <span>© 2024 Corporate DORA Operations — Data integrity guaranteed</span>
+      <div class="main__footer-links">
+        <a href="#" class="footer-link">Support</a>
+        <a href="#" class="footer-link">Documentation</a>
+        <a href="#" class="footer-link">API Status</a>
+      </div>
+      <span class="footer-build">STABLE BUILD V2.4.1 ●</span>
+    </footer>
+
+  </main>
+
 </div>

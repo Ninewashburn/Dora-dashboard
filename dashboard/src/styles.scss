@@ -1,44 +1,156 @@
+/* =========================================================
+   INDUSTRIAL PRECISION — Design System Tokens
+   DORA Analytics Dashboard
+   ========================================================= */
+
+/* === DARK MODE (default) === */
 :root {
-  --bg: #f5f5f5;
-  --card-bg: #fff;
-  --text: #212121;
-  --text-muted: #666;
-  --text-heading: #333;
-  --primary: #1976d2;
-  --primary-hover: #125699;
-  --primary-light: #e3f2fd;
-  --border: #e0e0e0;
-  --shadow: rgba(0, 0, 0, 0.1);
-  --nav-bg: #f5f5f5;
-  --input-bg: #fff;
-  --input-border: #ccc;
-  --table-hover: #f5f5f5;
+  /* Surfaces */
+  --bg:                      #121414;
+  --card-bg:                 #1e2020;
+  --card-bg-raised:          #282a2b;
+  --nav-bg:                  #1a1c1c;
+  --header-bg:               #0c0f0f;
+  --sidebar-bg:              #141617;
+  --sidebar-active:          #1e2020;
+
+  /* Texte */
+  --text:                    #e2e2e2;
+  --text-muted:              #8c909d;
+  --text-heading:            #e2e2e2;
+  --text-inverse:            #0c0f0f;
+  --text-on-accent:           #ffffff;
+  --text-on-accent-muted:     #b9d2ff;
+  --border-on-accent:         rgba(255, 255, 255, 0.28);
+
+  /* Brand */
+  --primary:                 #abc7ff;
+  --primary-deep:            #004a99;
+  --primary-action:          #255dad;
+  --primary-hover:           #1a4a8a;
+  --primary-light:           #001b3f;
+
+  /* Elite Gold */
+  --gold:                    #ffdb3c;
+  --gold-dim:                #e9c400;
+  --gold-text:               #3a3000;
+
+  /* Borders */
+  --border:                  #424751;
+  --border-strong:           #8c909d;
+  --border-active:           #abc7ff;
+
+  /* Status */
+  --success:                 #4caf82;
+  --success-bg:              rgba(76, 175, 130, 0.12);
+  --warning:                 #f5a623;
+  --warning-bg:              rgba(245, 166, 35, 0.12);
+  --danger:                  #e53935;
+  --danger-bg:               rgba(229, 57, 53, 0.12);
+  --maintenance:             #f5a623;
+  --online:                  #4caf82;
+
+  /* Input */
+  --input-bg:                #1a1c1c;
+  --input-border:            #424751;
+
+  /* Table */
+  --table-header-bg:         #004a99;
+  --table-header-text:       #e2e2e2;
+  --table-row-odd:           #1e2020;
+  --table-row-even:          #1a1c1c;
+  --table-hover:             #282a2b;
+
+  /* Charts */
+  --chart-grid:              rgba(66, 71, 81, 0.5);
+
+  /* Shadows → structural borders only */
+  --shadow:                  none;
+
+  /* Typography */
+  --font-ui:                 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:               'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* Radius */
+  --radius-sm:               2px;
+  --radius:                  4px;
+  --radius-lg:               6px;
+
+  /* Transitions */
+  --transition:              0.2s ease;
 }
 
-:root[data-theme="dark"] {
-  --bg: #121212;
-  --card-bg: #1e1e1e;
-  --text: #e0e0e0;
-  --text-muted: #999;
-  --text-heading: #ccc;
-  --primary: #64b5f6;
-  --primary-hover: #42a5f5;
-  --primary-light: #1a2733;
-  --border: #333;
-  --shadow: rgba(0, 0, 0, 0.4);
-  --nav-bg: #2a2a2a;
-  --input-bg: #2a2a2a;
-  --input-border: #444;
-  --table-hover: #2a2a2a;
+/* === LIGHT MODE === */
+:root[data-theme="light"] {
+  --bg:                      #f4f4f4;
+  --card-bg:                 #ffffff;
+  --card-bg-raised:          #f8f9fa;
+  --nav-bg:                  #f0f0f0;
+  --header-bg:               #004a99;
+  --sidebar-bg:              #002f66;
+  --sidebar-active:          #004a99;
+
+  --text:                    #1a1a1a;
+  --text-muted:              #5a5f6a;
+  --text-heading:            #1a1a1a;
+  --text-inverse:            #ffffff;
+  --text-on-accent:           #ffffff;
+  --text-on-accent-muted:     #d7e7ff;
+  --border-on-accent:         rgba(255, 255, 255, 0.35);
+
+  --primary:                 #255dad;
+  --primary-deep:            #004a99;
+  --primary-action:          #255dad;
+  --primary-hover:           #1a4a8a;
+  --primary-light:           #e3f0ff;
+
+  --gold:                    #ffdb3c;
+  --gold-dim:                #e9c400;
+  --gold-text:               #3a3000;
+
+  --border:                  #d1d5db;
+  --border-strong:           #9ca3af;
+  --border-active:           #255dad;
+
+  --success:                 #2e7d52;
+  --success-bg:              rgba(46, 125, 82, 0.1);
+  --warning:                 #c97a00;
+  --warning-bg:              rgba(201, 122, 0, 0.1);
+  --danger:                  #c0392b;
+  --danger-bg:               rgba(192, 57, 43, 0.1);
+  --maintenance:             #c97a00;
+  --online:                  #2e7d52;
+
+  --input-bg:                #ffffff;
+  --input-border:            #d1d5db;
+
+  --table-header-bg:         #004a99;
+  --table-header-text:       #ffffff;
+  --table-row-odd:           #ffffff;
+  --table-row-even:          #f8f9fa;
+  --table-hover:             #e8f0fe;
+
+  --chart-grid:              rgba(209, 213, 219, 0.7);
+
+  --shadow:                  none;
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  height: 100%;
   margin: 0;
+}
+
+body {
   background: var(--bg);
   color: var(--text);
-  transition: background 0.3s, color 0.3s;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background var(--transition), color var(--transition);
 }
